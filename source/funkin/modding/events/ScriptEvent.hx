@@ -11,6 +11,8 @@ import funkin.play.Countdown.CountdownStep;
 import funkin.play.notes.NoteDirection;
 import funkin.ui.freeplay.SongMenuItem;
 import funkin.play.scoring.Scoring.ScoringRank;
+import funkin.assets.Assets.AssetType;
+import funkin.assets.Paths.AssetPath;
 import openfl.events.KeyboardEvent;
 
 /**
@@ -763,5 +765,34 @@ class PauseScriptEvent extends ScriptEvent
   {
     super(PAUSE, true);
     this.gitaroo = gitaroo;
+  }
+}
+
+/**
+ * An event which is called when asset paths are being queried for asynchronous loading.
+ */
+class AssetQueryScriptEvent extends ScriptEvent
+{
+  /**
+   * The asset type being queried.
+   */
+  public var assetType(default, null):AssetType;
+
+  /**
+   * A list of asset paths that are about to be queried.
+   */
+  public var assetPaths(default, default):Array<AssetPath>;
+
+  /**
+   * If this asset query is done in priority of other queries.
+   */
+  public var priorityQuery(default, null):Bool;
+
+  public function new(assetType:AssetType, assetPaths:Array<AssetPath>, priorityQuery:Bool):Void
+  {
+    super(ASSET_QUERY, false);
+    this.assetType = assetType;
+    this.assetPaths = assetPaths;
+    this.priorityQuery = priorityQuery;
   }
 }

@@ -1,5 +1,6 @@
 package funkin.ui.transition.loading;
 
+import funkin.modding.events.ScriptEvent.AssetQueryScriptEvent;
 import flixel.graphics.FlxGraphic;
 import flixel.util.FlxColor;
 import funkin.assets.FunkinAssetCache;
@@ -172,19 +173,12 @@ class LoadingState extends MusicBeatSubState
       }
     };
 
-    if (params.priorityAssetQuery == null)
-    {
-      // Nothing to load!
-      onFinishedLoading();
-      return;
-    }
-
     var assetsToLoad:Array<AssetPath> = [];
 
     @:privateAccess
     for (typeToLoad in Assets.ASSET_TYPES.filterNull())
     {
-      assetsToLoad.append(params.priorityAssetQuery(typeToLoad));
+      assetsToLoad.append(priorityAssetQuery(typeToLoad));
     }
 
     if (assetsToLoad.length == 0)
@@ -234,7 +228,7 @@ class LoadingState extends MusicBeatSubState
 
     // Get the list of assets needed for this state,
     // plus the assets that should always stay loaded across states.
-    var graphicsToLoad:Array<AssetPath> = params.assetQuery == null ? [] : params.assetQuery(IMAGE);
+    var graphicsToLoad:Array<AssetPath> = assetQuery(IMAGE);
     if (graphicsToLoad.length == 0)
     {
       // Nothing to load!
@@ -286,7 +280,7 @@ class LoadingState extends MusicBeatSubState
     // Get the list of assets needed for this state,
     // plus the assets that should always stay loaded across states.
     trace('[LOADING] Getting sound list...');
-    var soundsToLoad:Array<AssetPath> = params.assetQuery == null ? [] : params.assetQuery(SOUND);
+    var soundsToLoad:Array<AssetPath> = assetQuery(SOUND);
     trace('[LOADING] Got list of ${soundsToLoad.length} total sounds.');
     if (soundsToLoad.length == 0)
     {
@@ -336,13 +330,13 @@ class LoadingState extends MusicBeatSubState
 
     // Get the list of assets needed for this state,
     // plus the assets that should always stay loaded across states.
-    var textToLoad:Array<AssetPath> = Arrays.flatten(params.assetQuery == null ? [] : [
-      params.assetQuery(TEXT),
-      params.assetQuery(JSON),
-      params.assetQuery(SHADER),
-      params.assetQuery(SCRIPT),
-      params.assetQuery(SCRIPTED_CLASS),
-      params.assetQuery(XML),
+    var textToLoad:Array<AssetPath> = Arrays.flatten([
+      assetQuery(TEXT),
+      assetQuery(JSON),
+      assetQuery(SHADER),
+      assetQuery(SCRIPT),
+      assetQuery(SCRIPTED_CLASS),
+      assetQuery(XML),
     ]);
     if (textToLoad.length == 0)
     {
@@ -391,12 +385,12 @@ class LoadingState extends MusicBeatSubState
 
     // Get the list of assets needed for this state,
     // plus the assets that should always stay loaded across states.
-    var bytesToLoad:Array<AssetPath> = Arrays.flatten(params.assetQuery == null ? [] : [
-      params.assetQuery(VIDEO),
-      params.assetQuery(CHART),
-      params.assetQuery(STAGE),
-      params.assetQuery(FONT),
-      params.assetQuery(UNKNOWN),
+    var bytesToLoad:Array<AssetPath> = Arrays.flatten([
+      assetQuery(VIDEO),
+      assetQuery(CHART),
+      assetQuery(STAGE),
+      assetQuery(FONT),
+      assetQuery(UNKNOWN),
     ]);
 
     if (bytesToLoad.length == 0)
@@ -545,5 +539,21 @@ class LoadingState extends MusicBeatSubState
       default:
         throw 'No target state provided to LoadingState!';
     }
+  }
+
+  function priorityAssetQuery(type:AssetType):Array<AssetPath>
+  {
+    var event:AssetQueryScriptEvent = AssetQueryScriptEvent.get(type, params.priorityAssetQuery == null ? [] : params.priorityAssetQuery(type), true);
+    dispatchEvent(event, true);
+
+    return event.assetPaths;
+  }
+
+  function assetQuery(type:AssetType):Array<AssetPath>
+  {
+    var event:AssetQueryScriptEvent = AssetQueryScriptEvent.get(type, params.assetQuery == null ? [] : params.assetQuery(type), false);
+    dispatchEvent(event, true);
+
+    return event.assetPaths;
   }
 }
